@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { Sparkles, BookOpen, Target, HelpCircle, GraduationCap, Compass, RotateCcw } from 'lucide-react';
 import Simulator from './components/Simulator';
+import MirrorsSimulator from './components/MirrorsSimulator';
 import Lessons from './components/Lessons';
 import GuidedExperiments from './components/GuidedExperiments';
 import Quiz from './components/Quiz';
@@ -13,6 +14,7 @@ import { SimulationState } from './types';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<number>(0);
+  const [activeLabRoom, setActiveLabRoom] = useState<'refraction' | 'mirrors'>('refraction');
   
   // Master simulation configurations
   const [simState, setSimState] = useState<SimulationState>({
@@ -174,11 +176,52 @@ export default function App() {
         {/* Dynamic Display Panel */}
         <div className="flex-1">
           {activeTab === 0 && (
-            <div className="animate-fade-in">
-              <Simulator 
-                state={simState} 
-                onChange={handleSimStateChange} 
-              />
+            <div className="animate-fade-in flex flex-col gap-6">
+              {/* Room Selector segment controller */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-3.5 rounded-2xl border border-slate-200/60 shadow-xs">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-2.5 w-2.5 relative">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-600"></span>
+                  </span>
+                  <span className="text-xs font-extrabold text-slate-700 font-sans uppercase tracking-wider">
+                    ជ្រើសរើសបន្ទប់ពិសោធន៍ (LAB ROOM)
+                  </span>
+                </div>
+                <div className="flex gap-2 w-full sm:w-auto bg-slate-100 p-1.5 rounded-xl border border-slate-200/40">
+                  <button
+                    onClick={() => setActiveLabRoom('refraction')}
+                    className={`flex-1 sm:flex-none text-xs font-black px-4 py-2 rounded-lg transition duration-200 cursor-pointer ${
+                      activeLabRoom === 'refraction'
+                        ? 'bg-white text-indigo-700 shadow-xs'
+                        : 'text-slate-650 hover:text-slate-900 bg-transparent'
+                    }`}
+                    id="btn_room_one"
+                  >
+                    បន្ទប់ទី១៖ ចំណាំងផ្លាតពន្លឺ (Refraction Lab)
+                  </button>
+                  <button
+                    onClick={() => setActiveLabRoom('mirrors')}
+                    className={`flex-1 sm:flex-none text-xs font-black px-4 py-2 rounded-lg transition duration-200 cursor-pointer ${
+                      activeLabRoom === 'mirrors'
+                        ? 'bg-white text-indigo-700 shadow-xs'
+                        : 'text-slate-650 hover:text-slate-900 bg-transparent'
+                    }`}
+                    id="btn_room_two"
+                  >
+                    បន្ទប់ទី២៖ កញ្ចក់ប្លង់ និងស្វ៊ែរ (Mirrors Lab)
+                  </button>
+                </div>
+              </div>
+
+              {activeLabRoom === 'refraction' ? (
+                <Simulator 
+                  state={simState} 
+                  onChange={handleSimStateChange} 
+                />
+              ) : (
+                <MirrorsSimulator />
+              )}
             </div>
           )}
 

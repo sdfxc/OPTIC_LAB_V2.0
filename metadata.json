@@ -1,6 +1,6 @@
 {
   "name": "Light Refraction Simulator",
-  "description": "An interactive physics experiment tool for studying the reflection and refraction of light, featuring real-time laser ray tracing, materials, and customizable angles.",
+  "description": "An interactive physics library for studying the refraction, reflection, and plane and spherical mirrors with real-time ray tracing, customizable physical materials, and intuitive formulas in Khmer.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

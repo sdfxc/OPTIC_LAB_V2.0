@@ -356,12 +356,13 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
       // Draw Reflected Ray (White light reflects without dispersion, color remains white)
       if (state.showReflectedRay !== false) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.6)';
-        ctx.shadowBlur = 6;
-        ctx.lineWidth = 3.0 * refIntensity; // reflect width depends on brightness
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 2.2 + 2.5 * refIntensity; // bolder line width
+        ctx.globalAlpha = Math.max(0.35, refIntensity); // clearer visibility
 
-        if (refIntensity > 0.02) {
+        if (refIntensity > 0.005) {
           ctx.beginPath();
           ctx.moveTo(xc, yc);
           const refX = xc + sourceLen * Math.sin(theta1Rad);
@@ -424,28 +425,38 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
 
       // Show Text Labels for Refraction Angle
       if (state.showValues) {
-        ctx.fillStyle = '#1F2937';
-        ctx.font = 'bold 13px "Battambang", "Khmer OS Battambang", sans-serif';
+        ctx.save();
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 14px "Battambang", sans-serif';
+        ctx.lineJoin = 'round';
+        ctx.miterLimit = 2;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
         ctx.textAlign = 'left';
 
         // Incident Angle i
+        ctx.strokeText(`មុំចាំងប៉ះ i = ${theta1Deg}°`, xc - 130, yc - 90);
         ctx.fillText(`មុំចាំងប៉ះ i = ${theta1Deg}°`, xc - 130, yc - 90);
 
         // Reflection Intensity & Angle
         if (state.showReflectedRay !== false && refIntensity > 0.01) {
+          ctx.strokeText(`មុំចាំងផ្លាត r = ${theta1Deg}° (កម្លាំង: ${Math.round(refIntensity * 100)}%)`, xc + 35, yc - 90);
           ctx.fillText(`មុំចាំងផ្លាត r = ${theta1Deg}° (កម្លាំង: ${Math.round(refIntensity * 100)}%)`, xc + 35, yc - 90);
         }
 
         // Refracted Angle
         if (state.showRefractedRay !== false) {
           if (anyRefacted) {
+            ctx.strokeText(`មុំចាំងបែរ r' ≈ ${averageRefractedAngle.toFixed(1)}° (បំបែកពណ៌)`, xc + 40, yc + 90);
             ctx.fillText(`មុំចាំងបែរ r' ≈ ${averageRefractedAngle.toFixed(1)}° (បំបែកពណ៌)`, xc + 40, yc + 90);
           } else {
             ctx.fillStyle = '#DC2626';
-            ctx.font = 'bold 14px "Battambang", "Khmer OS Battambang", sans-serif';
+            ctx.font = 'bold 14px "Battambang", sans-serif';
+            ctx.strokeText('ចំណាំងផ្លាតត្រឡប់ស្រុង (TIR 100%)', xc + 35, yc + 75);
             ctx.fillText('ចំណាំងផ្លាតត្រឡប់ស្រុង (TIR 100%)', xc + 35, yc + 75);
           }
         }
+        ctx.restore();
       }
 
     } else {
@@ -464,10 +475,10 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
         ctx.save();
         ctx.strokeStyle = currentLight.colorHex;
         // Map reflected brightness directly to calculated intensity ( Fresnel percentage )
-        ctx.shadowBlur = refIntensity > 0.5 ? 8 : 4;
+        ctx.shadowBlur = 8;
         ctx.shadowColor = currentLight.colorHex;
-        ctx.lineWidth = 1.5 + 2.0 * refIntensity;
-        ctx.globalAlpha = Math.max(0.12, refIntensity); // draw faint reflection lines even if small
+        ctx.lineWidth = 2.2 + 2.5 * refIntensity; // bolder line width
+        ctx.globalAlpha = Math.max(0.35, refIntensity); // clearer visibility
         ctx.beginPath();
         ctx.moveTo(xc, yc);
         ctx.lineTo(refX, refY);
@@ -496,58 +507,86 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
 
       // 3. Labels and Text Info
       if (state.showValues) {
-        ctx.fillStyle = '#1F2937';
-        ctx.font = 'bold 13px "Battambang", "Khmer OS Battambang", sans-serif';
-        ctx.textAlign = 'left';
-
-        // Little arc angles display
-        ctx.strokeStyle = 'rgba(71, 85, 105, 0.4)';
-        ctx.lineWidth = 1;
+        ctx.save();
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 14px "Battambang", sans-serif';
+        ctx.lineJoin = 'round';
+        ctx.miterLimit = 2;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
 
         // Draw incident arc θ1
+        ctx.strokeStyle = 'rgba(71, 85, 105, 0.6)';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(xc, yc, 35, -Math.PI / 2 - theta1Rad, -Math.PI / 2);
         ctx.stroke();
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
+        ctx.strokeText(`i = ${theta1Deg}°`, xc - 28 - theta1Deg * 0.15, yc - 44);
         ctx.fillText(`i = ${theta1Deg}°`, xc - 28 - theta1Deg * 0.15, yc - 44);
 
         // Draw reflection arc r
         if (state.showReflectedRay !== false && refIntensity > 0.02) {
+          ctx.strokeStyle = 'rgba(71, 85, 105, 0.6)';
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.arc(xc, yc, 35, -Math.PI / 2, -Math.PI / 2 + theta1Rad);
           ctx.stroke();
+
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 4;
+          ctx.strokeText(`r = ${theta1Deg}°`, xc + 15 + theta1Deg * 0.15, yc - 44);
           ctx.fillText(`r = ${theta1Deg}°`, xc + 15 + theta1Deg * 0.15, yc - 44);
         }
 
         // Draw refracted arc r'
         if (state.showRefractedRay !== false && !fresnel.isTotalInternal && fresnel.theta2Deg !== undefined) {
           const r2Rad = (fresnel.theta2Deg * Math.PI) / 180;
+          ctx.strokeStyle = 'rgba(71, 85, 105, 0.6)';
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.arc(xc, yc, 35, Math.PI / 2 - r2Rad, Math.PI / 2);
           ctx.stroke();
+
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 4;
+          ctx.strokeText(`r' = ${fresnel.theta2Deg.toFixed(1)}°`, xc + 14 + fresnel.theta2Deg * 0.15, yc + 44);
           ctx.fillText(`r' = ${fresnel.theta2Deg.toFixed(1)}°`, xc + 14 + fresnel.theta2Deg * 0.15, yc + 44);
         }
 
         // Left Information Panel
-        ctx.font = 'bold 12px "Battambang", "Khmer OS Battambang", "JetBrains Mono", monospace';
-        ctx.fillStyle = '#374151';
+        ctx.font = 'bold 13px "Battambang", sans-serif';
+        ctx.fillStyle = '#0F172A';
+        ctx.textAlign = 'left';
+        
+        ctx.strokeText(`មុំចាំងប៉ះ i: ${theta1Deg}°`, 15, yc - 25);
         ctx.fillText(`មុំចាំងប៉ះ i: ${theta1Deg}°`, 15, yc - 25);
         
         if (state.showReflectedRay !== false) {
+          ctx.strokeText(`មុំចាំងផ្លាត r: ${theta1Deg}°`, 15, yc - 10);
           ctx.fillText(`មុំចាំងផ្លាត r: ${theta1Deg}°`, 15, yc - 10);
+          
+          ctx.strokeText(`កម្លាំងឆ្លុះ: ${Math.round(refIntensity * 100)}%`, 140, yc - 25);
           ctx.fillText(`កម្លាំងឆ្លុះ: ${Math.round(refIntensity * 100)}%`, 140, yc - 25);
         }
         
         if (state.showRefractedRay !== false) {
+          ctx.strokeText(`កម្លាំងចម្លង: ${Math.round(fresnel.transmission * 100)}%`, 140, yc - 10);
           ctx.fillText(`កម្លាំងចម្លង: ${Math.round(fresnel.transmission * 100)}%`, 140, yc - 10);
 
           if (!fresnel.isTotalInternal && fresnel.theta2Deg !== undefined) {
+            ctx.strokeText(`មុំចាំងបែរ r': ${fresnel.theta2Deg.toFixed(1)}°`, 15, yc + 20);
             ctx.fillText(`មុំចាំងបែរ r': ${fresnel.theta2Deg.toFixed(1)}°`, 15, yc + 20);
           } else {
             ctx.fillStyle = '#DC2626';
-            ctx.font = 'bold 13px "Battambang", "Khmer OS Battambang", sans-serif';
-            ctx.fillText('ចំណាំងផ្លាតត្រឡប់ស្រុង (TIR)', 15, yc + 20);
+            ctx.font = 'bold 14px "Battambang", sans-serif';
+            ctx.strokeText('ចំណាំងផ្លាតត្រឡប់ស្រុង (TIR 100%)', 15, yc + 20);
+            ctx.fillText('ចំណាំងផ្លាតត្រឡប់ស្រុង (TIR 100%)', 15, yc + 20);
           }
         }
+        ctx.restore();
       }
     }
 
@@ -566,13 +605,23 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
     ctx.restore();
 
     // Corner Information Labels
-    ctx.font = 'bold 14px "Battambang", "Khmer OS Battambang", sans-serif';
-    ctx.fillStyle = '#374151';
+    ctx.save();
+    ctx.font = 'bold 15px "Battambang", sans-serif';
+    ctx.fillStyle = '#1E3A8A';
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 4.5;
+    
     ctx.textAlign = 'left';
+    ctx.strokeText(`មជ្ឈដ្ឋាន ១: ${medium1Obj.nameKh} (n₁ = ${n1.toFixed(2)})`, 15, 25);
     ctx.fillText(`មជ្ឈដ្ឋាន ១: ${medium1Obj.nameKh} (n₁ = ${n1.toFixed(2)})`, 15, 25);
 
     ctx.textAlign = 'right';
+    ctx.strokeText(`មជ្ឈដ្ឋាន ២: ${medium2Obj.nameKh} (n₂ = ${n2.toFixed(2)})`, w - 15, h - 15);
+    ctx.fillStyle = '#0F172A';
     ctx.fillText(`មជ្ឈដ្ឋាន ២: ${medium2Obj.nameKh} (n₂ = ${n2.toFixed(2)})`, w - 15, h - 15);
+    ctx.restore();
 
     // Call Task Check Hook if available
     if (onTaskCheck) {
@@ -674,9 +723,25 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
                   -1°
                 </button>
                 
-                <div className="px-3 py-1 text-xs text-slate-800 font-bold font-mono min-w-16 text-center select-none bg-slate-50">
-                  {state.incidentAngle}°
-                </div>
+                <input
+                  type="number"
+                  min="0"
+                  max="89.9"
+                  step="0.1"
+                  value={state.incidentAngle}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    if (!isNaN(val)) {
+                      onChange({ incidentAngle: Math.min(180, val) });
+                    }
+                  }}
+                  onBlur={(e) => {
+                    const val = parseFloat(e.target.value);
+                    const clamped = isNaN(val) ? 45 : Math.max(0, Math.min(89.9, val));
+                    onChange({ incidentAngle: parseFloat(clamped.toFixed(1)) });
+                  }}
+                  className="w-16 text-center font-bold text-slate-800 font-mono bg-slate-50 border-none focus:outline-none focus:bg-white h-9 focus:ring-2 focus:ring-indigo-550"
+                />
 
                 <button 
                   onClick={() => incrementAngle(1)} 
@@ -741,9 +806,33 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
           <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
             <div className="flex justify-between items-center text-xs mb-1.5">
               <span className="text-slate-600 font-medium">សន្ទស្សន៍ចំណាំងផ្លាត (n₁):</span>
-              <span className="font-bold text-indigo-700 font-mono bg-indigo-50 px-2 py-0.5 rounded text-[13px]">
-                {n1.toFixed(2)}
-              </span>
+              {state.medium1 === 'custom' ? (
+                <div className="flex items-center gap-1">
+                  <input
+                    type="number"
+                    min="1.00"
+                    max="3.00"
+                    step="0.01"
+                    value={state.customIndex1}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value);
+                      if (!isNaN(val)) {
+                        onChange({ customIndex1: Math.min(5.00, val) });
+                      }
+                    }}
+                    onBlur={(e) => {
+                      const val = parseFloat(e.target.value);
+                      const clamped = isNaN(val) ? 1.50 : Math.max(1.00, Math.min(3.00, val));
+                      onChange({ customIndex1: parseFloat(clamped.toFixed(2)) });
+                    }}
+                    className="w-[70px] text-center font-black text-indigo-900 font-mono bg-indigo-50 border border-indigo-200 rounded px-1.5 py-0.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              ) : (
+                <span className="font-bold text-indigo-700 font-mono bg-indigo-50 px-2 py-0.5 rounded text-[13px]">
+                  {n1.toFixed(2)}
+                </span>
+              )}
             </div>
 
             {state.medium1 === 'custom' ? (
@@ -790,9 +879,33 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
           <div className="bg-slate-50 rounded-xl p-3 border border-slate-100">
             <div className="flex justify-between items-center text-xs mb-1.5">
               <span className="text-slate-600 font-medium">សន្ទស្សន៍ចំណាំងផ្លាត (n₂):</span>
-              <span className="font-bold text-indigo-700 font-mono bg-indigo-50 px-2 py-0.5 rounded text-[13px]">
-                {n2.toFixed(2)}
-              </span>
+              {state.medium2 === 'custom' ? (
+                <div className="flex items-center gap-1">
+                  <input
+                    type="number"
+                    min="1.00"
+                    max="3.00"
+                    step="0.01"
+                    value={state.customIndex2}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value);
+                      if (!isNaN(val)) {
+                        onChange({ customIndex2: Math.min(5.00, val) });
+                      }
+                    }}
+                    onBlur={(e) => {
+                      const val = parseFloat(e.target.value);
+                      const clamped = isNaN(val) ? 1.50 : Math.max(1.00, Math.min(3.00, val));
+                      onChange({ customIndex2: parseFloat(clamped.toFixed(2)) });
+                    }}
+                    className="w-[70px] text-center font-black text-indigo-900 font-mono bg-indigo-50 border border-indigo-200 rounded px-1.5 py-0.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              ) : (
+                <span className="font-bold text-indigo-700 font-mono bg-indigo-50 px-2 py-0.5 rounded text-[13px]">
+                  {n2.toFixed(2)}
+                </span>
+              )}
             </div>
 
             {state.medium2 === 'custom' ? (
@@ -860,10 +973,10 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
             ជម្រើសរូបតំណាងនៅលើអេក្រង់ (Display)
           </h3>
 
-          <div className="flex flex-col gap-2 text-xs">
+          <div className="flex flex-col gap-2.5 text-xs">
             {/* Toggle Normal Line */}
             <div className="flex items-center justify-between py-1.5">
-              <span className="text-slate-600 font-medium">បន្ទាត់កែងណរម៉ាល់ (Normal Line)</span>
+              <span className="text-slate-800 font-black text-[13px] font-sans">បន្ទាត់កែងណរម៉ាល់ (Normal Line)</span>
               <button
                 onClick={() => onChange({ showNormal: !state.showNormal })}
                 className="text-indigo-600 hover:text-indigo-800 transition"
@@ -879,7 +992,7 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
 
             {/* Toggle Protractor */}
             <div className="flex items-center justify-between py-1.5 border-t border-slate-100">
-              <span className="text-slate-600 font-medium">ឌីស្កូវាស់មុំ (Protractor Disk)</span>
+              <span className="text-slate-800 font-black text-[13px] font-sans">ឌីស្កូវាស់មុំ (Protractor Disk)</span>
               <button
                 onClick={() => onChange({ showProtractor: !state.showProtractor })}
                 className="text-indigo-600 hover:text-indigo-800 transition"
@@ -895,7 +1008,7 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
 
             {/* Toggle Ray Values */}
             <div className="flex items-center justify-between py-1.5 border-t border-slate-100">
-              <span className="text-slate-600 font-medium">ព័ត៌មានមុំ និងអាំងតង់ស៊ីតេ</span>
+              <span className="text-slate-800 font-black text-[13px] font-sans">ព័ត៌មានមុំ និងអាំងតង់ស៊ីតេ</span>
               <button
                 onClick={() => onChange({ showValues: !state.showValues })}
                 className="text-indigo-600 hover:text-indigo-800 transition"
@@ -911,7 +1024,7 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
 
             {/* Toggle Reflected Ray */}
             <div className="flex items-center justify-between py-1.5 border-t border-slate-100">
-              <span className="text-slate-600 font-medium font-sans">កាំពន្លឺចាំងផ្លាត r (Reflected Ray)</span>
+              <span className="text-slate-800 font-black text-[13px] font-sans">កាំពន្លឺចាំងផ្លាត r (Reflected Ray)</span>
               <button
                 onClick={() => onChange({ showReflectedRay: state.showReflectedRay !== false ? false : true })}
                 className="text-indigo-600 hover:text-indigo-800 transition"
@@ -927,7 +1040,7 @@ export default function Simulator({ state, onChange, onTaskCheck }: SimulatorPro
 
             {/* Toggle Refracted Ray */}
             <div className="flex items-center justify-between py-1.5 border-t border-slate-100">
-              <span className="text-slate-600 font-medium font-sans">កាំពន្លឺចាំងបែរ r' (Refracted Ray)</span>
+              <span className="text-slate-800 font-black text-[13px] font-sans">កាំពន្លឺចាំងបែរ r' (Refracted Ray)</span>
               <button
                 onClick={() => onChange({ showRefractedRay: state.showRefractedRay !== false ? false : true })}
                 className="text-indigo-600 hover:text-indigo-800 transition"
